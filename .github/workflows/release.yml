@@ -1,0 +1,60 @@
+name: Build Windows Release (.exe)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build unchk-offline (--onedir pour réduire les faux positifs antivirus)
+        run: |
+          pyinstaller --noconfirm --onedir --console `
+            --name unchk-offline `
+            --hidden-import web_ui `
+            unchk_offline.py
+
+      - name: Package Windows ZIP + SHA-256
+        shell: pwsh
+        run: |
+          Copy-Item README.md dist/unchk-offline/
+          Copy-Item LICENSE dist/unchk-offline/
+          Compress-Archive -Path dist/unchk-offline/* -DestinationPath unchk-offline-windows.zip -Force
+          $hash = (Get-FileHash unchk-offline-windows.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  unchk-offline-windows.zip" | Out-File -Encoding utf8 SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+
+      - name: Upload build artifact (toujours disponible dans l'onglet Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: unchk-offline-windows
+          path: |
+            unchk-offline-windows.zip
+            SHA256SUMS.txt
+
+      - name: Publish GitHub Release (si déclenché par un tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            unchk-offline-windows.zip
+            SHA256SUMS.txt

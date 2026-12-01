@@ -1,0 +1,30 @@
+# Dossiers de cours téléchargés (ne jamais publier les cours sur GitHub !)
+Cours_UNCHK/
+Mes_Cours_UNCHK/
+Semestre*/
+UE*/
+
+# Secrets, contexte local & environnement
+.env
+.env.*
+*.session
+PROGRESS.md
+
+# Python & Build PyInstaller
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+build/
+dist/
+*.spec
+unchk-offline-windows.zip
+SHA256SUMS.txt
+
+# OS / Éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
