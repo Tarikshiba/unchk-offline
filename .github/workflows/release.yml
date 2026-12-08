@@ -30,6 +30,9 @@ jobs:
           pyinstaller --noconfirm --onedir --console `
             --name unchk-offline `
             --hidden-import web_ui `
+            --hidden-import avatar_art `
+            --add-data "docs/guide-ent.png;docs" `
+            --add-data "docs/guide-cookie.png;docs" `
             unchk_offline.py
 
       - name: Package Windows ZIP + SHA-256

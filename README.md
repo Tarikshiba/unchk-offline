@@ -1,6 +1,6 @@
 # unchk-offline
 
-![Version](https://img.shields.io/badge/Version-2.1.0-0072BC)
+![Version](https://img.shields.io/badge/Version-2.2.0-0072BC)
 ![Python](https://img.shields.io/badge/Python-3.8%2B-00A651?logo=python&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/Dependances-0%20stdlib-F7941D)
 ![Platform](https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
@@ -10,7 +10,13 @@
 
 Télécharge et range automatiquement tes cours de la plateforme Moodle de l'UN-CHK pour réviser hors-ligne, au choix via une interface graphique locale ou un terminal animé aux couleurs de l'UN-CHK.
 
-L'outil fonctionne pour toutes les filières de l'UN-CHK (SIMAC, IDA, MAI, MIC, MIO, SJPA, SEG, ANG, de la Licence 1 au Master 2). Il détecte tes UE et tes matières directement depuis ta propre plateforme de formation.
+L'outil fonctionne pour toutes les filières de l'UN-CHK (SIMAC, IDA, MAI, MIC, MIO, SJPA, SEG, ANG, de la Licence 1 au Master 2). Il détecte automatiquement ta vraie filière, tes UE et tes matières depuis ta plateforme de formation.
+
+> **Nouveautés de la v2.2.0** ([Télécharger la dernière version](https://github.com/Tarikshiba/unchk-offline/releases/latest)) :
+> - **Vidéos de TD BigBlueButton** : téléchargement en flux `.mp4`/`.webm` + transcription du chat `.md`, rangés automatiquement dans `Enregistrements/CM/` et `Enregistrements/GRP-x/` (bascule automatique du groupe actif Moodle pour tous les groupes et prise en charge des formats Vidéo et Présentation).
+> - **Pause et reprise fiable** : fichiers partiels `.part` repris par HTTP `Range` même après coupure réseau ou fermeture complète du programme, bouton **Mettre en pause** (Web) et `Ctrl+C` propre (terminal).
+> - **Sélection fine** : cartes matières façon Moodle, choix **chapitre par chapitre** ou **vidéo par vidéo** (avec retéléchargement `(v2)` si besoin), compteurs réels (`Vidéo 1/3`, `Chapitre 1/3`) et file d'attente détaillée.
+> - **Mises à jour et signalement intégrés** : notification automatique dès qu'une nouvelle release GitHub ou une annonce est publiée, guides illustrés intégrés et bouton **Signaler un bug** (WhatsApp / Email pré-rempli sans jamais exposer ton cookie).
 
 <p align="center">
   <img src="docs/preview-gui.png" alt="Interface graphique locale unchk-offline" width="880" />
@@ -40,14 +46,19 @@ Cours_UNCHK/
 │   │   │   ├── Support de cours.html  <-- Livre Moodle lisible hors-ligne (images incluses)
 │   │   │   ├── Ressources/            <-- PDF complémentaires
 │   │   │   └── Exercices/             <-- Sujets de TD / Labs (.pdf, .docx) + énoncés (.md)
+│   │   ├── Enregistrements/           <-- Vidéos BigBlueButton (.mp4) + chat (.md) rangés par groupe
+│   │   │   ├── CM/                    <-- Séances Cours Magistral
+│   │   │   └── GRP-3/                 <-- Séances de ton groupe de TD
 │   │   └── ...
 ├── UE 2 - Algorithmique et Programmation 2/
 └── ...
 ```
 
-L'application propose deux modes sans aucune dépendance externe (bibliothèque standard Python 3 uniquement). Le mode interface graphique tourne en local sur `127.0.0.1` avec recherche instantanée, cases à cocher par UE et suivi temps réel. Le mode terminal reprend les trois couleurs du logo UN-CHK (Bleu `#0072BC`, Vert `#00A651`, Orange `#F7941D`) avec bannière animée, spinner et barre de progression.
+L'application propose deux modes sans aucune dépendance externe (bibliothèque standard Python 3 uniquement). Le mode interface graphique tourne en local sur `127.0.0.1` sous forme d'assistant pas-à-pas en quatre étapes (Connexion Promo + Filière avec guides illustrés, Choix de l'action avec reprise directe d'une pause précédente, Sélection par cartes matières avec filtres `L1` à `M2` / semestre / chapitres / tableau vidéo et dossier natif « Parcourir... », Transfert avec portrait progressif, débit temps réel `Ko/s` et `Mo/s`, file d'attente et mise en pause propre). Le mode terminal reprend exactement les mêmes fonctions aux couleurs de l'UN-CHK (Bleu `#0072BC`, Vert `#00A651`, Orange `#F7941D`) avec retour à l'étape précédente (`r`), mise en pause propre (`Ctrl+C`), reprise persistante après redémarrage, choix par chapitre ou par vidéo, raccourci de signalement (`s`) et menu final en boucle sans ressaisir son cookie.
 
-Les livres Moodle sont enregistrés en `.html` autonomes avec images embarquées en base64 et scripts actifs supprimés. Les noms mal encodés sont corrigés automatiquement et les chemins restent courts pour Windows et OneDrive. Si tu relances le programme plus tard dans le semestre, les fichiers déjà présents sont ignorés et seuls les ajouts sont téléchargés.
+Les livres Moodle sont enregistrés en `.html` autonomes avec images embarquées en base64 et scripts actifs supprimés. Les enregistrements vidéo BigBlueButton des salles de TD sont classés automatiquement dans `Enregistrements/CM/` et `Enregistrements/GRP-x/` en `.mp4`/`.webm` en flux direct vers disque avec mise en pause et reprise automatique en cas de coupure, accompagnés de la transcription du chat en `.md`. Tu peux choisir séance par séance (par exemple uniquement la vidéo d'hier), forcer un retéléchargement en `(v2)` sans écraser l'ancien fichier, filtrer par niveau (`L1` à `M2`) ou semestre, ou activer le mode veille pour récupérer chaque nouvelle vidéo dès sa publication tant que ton PC reste allumé.
+
+Tes préférences (promo, filière, URL Moodle, dossier de destination et état de reprise) sont mémorisées localement dans `~/.unchk-offline/config.json` (partagé entre le web et le terminal, sans jamais enregistrer `MoodleSession`). Au lancement, l'application vérifie discrètement (en HTTPS, sans cookie et sans bloquer hors-ligne) si une nouvelle version GitHub ou une annonce est disponible. Les noms mal encodés sont corrigés automatiquement et les chemins restent courts pour Windows et OneDrive. Si tu relances le programme plus tard dans le semestre, les fichiers et vidéos déjà présents sont ignorés et seuls les ajouts sont téléchargés.
 
 ---
 
@@ -57,7 +68,7 @@ Les livres Moodle sont enregistrés en `.html` autonomes avec images embarquées
 
 Cette option convient si tu viens de recevoir ton ordinateur et que tu ne veux pas installer Python :
 
-1. Ouvre l'onglet [Releases](https://github.com/Tarikshiba/unchk-offline/releases) à droite de cette page GitHub.
+1. Ouvre la page [Releases](https://github.com/Tarikshiba/unchk-offline/releases/latest) sur GitHub.
 2. Télécharge `unchk-offline-windows.zip`.
 3. Fais clic droit sur le fichier `.zip`, puis Extraire tout, puis Extraire.
 4. Ouvre le dossier extrait et double-clique sur **unchk-offline.exe** : l'interface graphique s'ouvre dans ton navigateur. Pour le mode terminal avec le `.exe`, ouvre `cmd` dans le dossier et lance `unchk-offline.exe --cli`.
@@ -144,6 +155,12 @@ python unchk_offline.py --url https://istne0fgp135.unchk.sn --list-only
 # Télécharger des cours précis (ex: numéros 1 à 12) avec 6 téléchargements en parallèle
 python unchk_offline.py -u https://istne0fgp135.unchk.sn -o "./Semestre2" -c "1-12" -w 6
 
+# Télécharger uniquement les vidéos BigBlueButton du semestre en cours
+python unchk_offline.py -u https://istne0fgp135.unchk.sn --semester current --recordings-only
+
+# Activer le mode veille vidéo (vérifie toutes les 25 minutes tant que le PC reste allumé)
+python unchk_offline.py -u https://istne0fgp135.unchk.sn --semester current --watch 25
+
 # Passer le cookie via variable d'environnement
 export MOODLE_SESSION="votre_cookie_ici"
 python unchk_offline.py -u https://istne0fgp135.unchk.sn -c all
@@ -157,7 +174,12 @@ python unchk_offline.py -u https://istne0fgp135.unchk.sn -c all
 | `-u`, `--url` | URL HTTPS de ta plateforme Moodle UN-CHK |
 | `-o`, `--output` | Dossier de destination (défaut : `./Cours_UNCHK`) |
 | `-c`, `--courses` | Sélection : `all`, `1,3,5-10`, ou `/motcle` |
-| `-w`, `--workers` | Nombre de cours en parallèle (défaut : `4`, max `8`) |
+| `--semester` | Filtre semestre : `current` (en cours), `all` (tous), ou `S1`, `S2`... |
+| `--recordings` | Télécharge aussi les vidéos BigBlueButton (`CM` et groupes) |
+| `--recordings-only` | Télécharge uniquement les vidéos BigBlueButton sans les documents |
+| `--no-chat` | Ne sauvegarde pas la transcription du chat (`.md`) à côté des vidéos |
+| `--watch [MINUTES]` | Mode veille : scanne les nouvelles vidéos toutes les N minutes (défaut : `25`) |
+| `-w`, `--workers` | Nombre de cours en parallèle (défaut : `4`, max `8` ou `2` avec vidéos) |
 | `--list-only` | Affiche uniquement tes UE et cours sans télécharger |
 | `--no-inline-images` | N'embarque pas les images en base64 dans les `.html` |
 | `--no-anim` | Désactive les animations du terminal |
@@ -190,7 +212,7 @@ Les plateformes externes indépendantes de Moodle ont leur propre connexion : `u
 
 Tout s'exécute en local sur ta machine, sans serveur tiers. L'interface web écoute uniquement sur `127.0.0.1` avec vérification stricte des en-têtes `Host` et `Origin`, jeton anti-CSRF comparé en temps constant, politique CSP avec nonce par requête, limitation du nombre de tentatives de connexion et limite de taille des requêtes.
 
-Les requêtes vers Moodle imposent HTTPS (TLS 1.2 minimum) et bloquent les redirections vers des adresses locales ou privées. Les fichiers `.html` sauvegardés hors-ligne sont nettoyés des balises `<script>` et protégés par une meta CSP restrictive. Ton cookie `MoodleSession` reste en mémoire uniquement : ne le partage jamais et pense à te déconnecter puis reconnecter sur Moodle après usage.
+Les requêtes vers Moodle imposent HTTPS (TLS 1.2 minimum) et bloquent les redirections vers des adresses locales ou privées. Le cookie `MoodleSession` reste en mémoire uniquement et n'est jamais envoyé vers le serveur vidéo externe (`classevirtuelle.unchk.sn`), ni vers GitHub lors de la vérification optionnelle des mises à jour. Les fichiers `.html` sauvegardés hors-ligne sont nettoyés des balises `<script>` et protégés par une meta CSP restrictive, les fichiers `video.xml` sont analysés sans entités externes (anti-XXE), et le bouton de signalement masque automatiquement tout cookie ou chemin utilisateur. Ne partage jamais ton cookie et pense à te déconnecter puis reconnecter sur Moodle après usage.
 
 Cet outil sert uniquement à un usage personnel et pédagogique. Les supports de cours, exercices et ressources restent la propriété intellectuelle de l'UN-CHK et de leurs auteurs : ne publie jamais les cours téléchargés sur Internet ou sur GitHub.
 

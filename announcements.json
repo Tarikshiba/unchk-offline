@@ -1,0 +1,9 @@
+{
+  "active": false,
+  "id": "2026-12-08-exemple",
+  "level": "info",
+  "title": "Annonce de Bitox",
+  "message": "Pour diffuser un message a tous les utilisateurs d'unchk-offline, passe active a true, change l'id (ex: 2026-12-10-info) et ecris ton message ici.",
+  "link_label": "",
+  "link_url": ""
+}
